@@ -17,3 +17,5 @@ data('city', `window.__CITY=${JSON.stringify({ meta: JSON.parse(F('../data/city.
 out('index.html', page);
 fs.copyFileSync(new URL('../src/icon.svg', import.meta.url), new URL('../dist/icon.svg', import.meta.url)); fs.writeFileSync(new URL('../dist/robots.txt', import.meta.url), 'User-agent: *\nAllow: /\nSitemap: https://mumbai-local-3d.amplify.app/sitemap.xml\n'); fs.writeFileSync(new URL('../dist/sitemap.xml', import.meta.url), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mumbai-local-3d.amplify.app/</loc></url><url><loc>https://mumbai-local-3d.amplify.app/mumbai-local-train-map.html</loc></url></urlset>\n');
 out('mumbai-local-train-map.html', mapPage(JSON.parse(F('../data/network.json', 'utf8')), 'https://mumbai-local-3d.amplify.app', fonts));
+// proves to Google Search Console who owns the site; keep it, or the site loses its verified status
+out('google9281ad2b891a937d.html', 'google-site-verification: google9281ad2b891a937d.html');
