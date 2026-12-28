@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Aamchi Local, a 3D Mumbai local train simulator](docs/cover.jpg)](#-get-on-board)
+[![Aamchi Local, a 3D Mumbai local train simulator](docs/cover.jpg)](https://aamchi-local.amplify.app)
 
 # 🚆 Aamchi Local
 
@@ -8,7 +8,10 @@
 
 A free Mumbai local train simulator with every Western, Central, Harbour, Trans-Harbour and Uran line train, plus the metro and monorail, running through a real 3D Mumbai.
 
-<!--LIVE-->
+## [▶️ Play it now, free](https://aamchi-local.amplify.app)
+
+<sub>Nothing to install. Works on laptops and phones.</sub>
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-FFD21C.svg)](LICENSE)
 ![Three.js](https://img.shields.io/badge/three.js-3D-4B2A86.svg)
 ![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-1A7F48.svg)
@@ -17,7 +20,7 @@ A free Mumbai local train simulator with every Western, Central, Harbour, Trans-
 
 ![A ride through the simulator: flying over the city, boarding a crowded local, the driver's view, changing at Kurla, and Mumbai at night](docs/ride.webp)
 
-### [Get on board](#-get-on-board) · [Take a challenge](#-train-spotter-challenges) · [See how it works](#-how-it-works)
+### [Get on board](https://aamchi-local.amplify.app) · [Take a challenge](#-train-spotter-challenges) · [See how it works](#-how-it-works)
 
 </div>
 
@@ -70,8 +73,9 @@ Finished them all? Give the repo a ⭐ and [tell us your favourite station](http
 
 ## 🎫 Get on board
 
-<!--PLAY-->
-You need [Node.js](https://nodejs.org) and [Git](https://git-scm.com). Then run:
+**Easiest way:** open **[aamchi-local.amplify.app](https://aamchi-local.amplify.app)**. The first visit downloads about 16 MB of city, so give it a moment on mobile data.
+
+**To run your own copy,** you need [Node.js](https://nodejs.org) and [Git](https://git-scm.com). Run:
 
 ```bash
 git clone https://github.com/allen1407/mumbai-local-train-simulator.git
@@ -81,7 +85,7 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:5190** and you're at the station. It works best on a laptop, and on phones too.
+Open **http://localhost:5190** and you're at the station. 
 
 | To do this | Do that |
 |---|---|

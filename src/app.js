@@ -205,7 +205,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches, nap = ms =
   setSky('day', true); setMode('both'); setYear(NOW_YEAR); tab('trip'); insets(); Object.assign(map.view, map.goal);
   const load = (src, k) => new Promise((ok, no) => { if (window[k]) return ok(window[k]); const s = document.createElement('script'); s.src = src; s.onload = () => { const v = window[k]; delete window[k]; s.remove(); v ? ok(v) : no(new Error(src)); }; s.onerror = () => no(new Error(src)); document.head.append(s); });
   const ground = load('ground.js', '__GROUND').then(g => map.setGround(g)).then(() => stage(-14, 'Raising the city', 9)).catch(e => { console.error('ground', e); });
-  const town = load('city.js', '__CITY').then(c => map.setCity(c.bin, c.meta)).catch(e => { console.error('city', e); $('#miss').hidden = false; });
+  const town = Promise.all([load('city.js', '__CITY'), load('city2.js', '__CITY2')]).then(([c, rest]) => map.setCity(c.bin + rest, c.meta)).catch(e => { console.error('city', e); $('#miss').hidden = false; });
   let last = performance.now(), slow = 0, vw = ''; const tEl = $('#time'), needle = $('#t-north svg');
   const loop = now => {
     const dt = Math.min(.1, (now - last) / 1000); last = now; const T0 = LIGHT[st.sky].t * 3600; let o;

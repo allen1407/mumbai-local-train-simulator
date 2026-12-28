@@ -9,6 +9,7 @@ const html = F('../src/index.html', 'utf8').replace('/*FONTS*/', () => fonts).re
 const out = (n, s) => { fs.writeFileSync(new URL('../dist/' + n, import.meta.url), s); console.log('dist/' + n, (s.length / 1e6).toFixed(2), 'MB'); }, uri = (f, t) => `data:image/${t};base64,${F('../data/' + f).toString('base64')}`;
 fs.mkdirSync(new URL('../dist/', import.meta.url), { recursive: true }); out('index.html', html);
 out('ground.js', `window.__GROUND=${JSON.stringify({ wide: uri('sat_wide.jpg', 'jpeg'), core: uri('sat_core.jpg', 'jpeg'), shore: uri('core.png', 'png') })};`);
-out('city.js', `window.__CITY=${JSON.stringify({ meta: JSON.parse(F('../data/city.json', 'utf8')), bin: F('../data/city.bin').toString('base64') })};`);
+const bin = F('../data/city.bin').toString('base64'), half = Math.ceil(bin.length / 2); // two files under 10 MB each, so the host can compress them
+out('city.js', `window.__CITY=${JSON.stringify({ meta: JSON.parse(F('../data/city.json', 'utf8')), bin: bin.slice(0, half) })};`); out('city2.js', `window.__CITY2=${JSON.stringify(bin.slice(half))};`);
 
-fs.copyFileSync(new URL('../src/icon.svg', import.meta.url), new URL('../dist/icon.svg', import.meta.url)); fs.writeFileSync(new URL('../dist/robots.txt', import.meta.url), 'User-agent: *\nAllow: /\n');
+fs.copyFileSync(new URL('../src/icon.svg', import.meta.url), new URL('../dist/icon.svg', import.meta.url)); fs.writeFileSync(new URL('../dist/robots.txt', import.meta.url), 'User-agent: *\nAllow: /\nSitemap: https://aamchi-local.amplify.app/sitemap.xml\n'); fs.writeFileSync(new URL('../dist/sitemap.xml', import.meta.url), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://aamchi-local.amplify.app/</loc></url></urlset>\n');
