@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aamchi Local: 3D Mumbai local train simulator</title>
+<meta name="description" content="Ride the Mumbai local in your browser. A free 3D simulator of every Western, Central, Harbour, Trans-Harbour and Uran line train, plus the metro and monorail, running through a real 3D Mumbai.">
+<meta name="theme-color" content="#ffd21c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aamchi Local">
+<meta property="og:title" content="Aamchi Local: ride the Mumbai local in 3D">
+<meta property="og:description" content="Pick a station, board a crowded local and ride through a real 3D Mumbai. Free, in your browser.">
+<meta property="og:image" content="https://raw.githubusercontent.com/allen1407/mumbai-local-train-simulator/main/docs/cover.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A 3D view of a Mumbai local train running through the city">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Aamchi Local","alternateName":"Mumbai Local Train Simulator","description":"A free 3D simulator of Mumbai's local trains, metro and monorail that runs in the browser.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*FONTS*/</style>
+<style>
+:root{--bg:#fffefb;--ink:#141b21;--mut:#56646e;--line:#dfe3e2;--soft:#f1f3f0;--board:#ffd21c;--boardink:#14130c;--acc:#0c6470;--on:#fff;--ok:#1a7f48;--warn:#a8540a;--shadow:0 10px 30px -12px rgba(20,24,28,.4);--r:10px}
+:root.night{--bg:#111b22;--ink:#eef3f5;--mut:#9db0ba;--line:#263640;--soft:#1b2831;--acc:#7fd3dc;--on:#0c161c;--ok:#69d394;--warn:#ffb168;--shadow:0 12px 34px -10px rgba(0,0,0,.7)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#9fbfc6;color:var(--ink);font:400 15px/1.4 Mukta,"Kohinoor Devanagari",sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--board);color:var(--boardink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none;cursor:grab;outline:none}#gl:active{cursor:grabbing}#gl.hit{cursor:pointer}#gl:focus-visible{box-shadow:inset 0 0 0 3px var(--board)}
+#ov{pointer-events:none}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0;text-align:start}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:6px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+h1,h2,h3,p{margin:0}
+.panel{position:fixed;background:var(--bg);border-radius:var(--r);box-shadow:var(--shadow);transition:background .8s,color .8s}
+.board{background:var(--board);color:var(--boardink);text-align:center;padding:10px 16px 11px}
+.board .mr{font-weight:700;font-size:21px;line-height:1.25}
+.board .en{font-weight:800;font-size:23px;line-height:1.1;letter-spacing:.01em;text-transform:uppercase;overflow-wrap:break-word}
+.board .hi{font-weight:600;font-size:15px;line-height:1.3}
+
+#side,#info{left:16px;top:16px;width:368px;max-height:calc(100dvh - 56px);display:flex;flex-direction:column;z-index:2}
+#side>.board{text-align:start;display:flex;align-items:center;gap:12px;border-radius:var(--r) var(--r) 0 0;padding:9px 8px 9px 18px;flex:none}#side.shut>.board{border-radius:var(--r)}
+#side>.board .mr{font-size:14px;font-weight:600;line-height:1.2}#side>.board h1{font-size:20px;font-weight:800;line-height:1.15}
+#side>.board div{flex:1}.pane{display:flex;flex-direction:column;min-height:0}.pane[hidden],#side.shut .pane{display:none}#fold svg{transition:transform .25s}.shut #fold svg{transform:rotate(180deg)}
+#fold{width:40px;height:40px;display:grid;place-items:center;border-radius:8px}#fold:hover{background:rgba(0,0,0,.09)}
+.plan{padding:16px 16px 0;flex:none}.ph{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:10px}.ph h2{font-size:21px;font-weight:800;line-height:1.2}.lnk{color:var(--acc);font-weight:600;min-height:32px;padding:0 6px;margin-inline-end:-6px;border-radius:6px}.lnk:hover{background:var(--soft)}
+.od{position:relative;background:var(--soft);border-radius:10px;padding-inline-end:52px}.od .field{background:none;padding:0 12px 0 40px;border-radius:10px}.od .field input{height:50px;font-weight:600}.od .field input::placeholder{font-weight:400}.od .field+.field::before{content:"";position:absolute;left:40px;right:0;top:0;height:1px;background:var(--line)}
+.od .field>i{position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-6.500px;border-radius:50%;border:3px solid var(--ink)}.od .field+.field>i{background:var(--ink);border-radius:3px}.od .field:first-child::after{content:"";position:absolute;left:20px;top:calc(50% + 11px);height:28px;border-left:3px dotted var(--mut);z-index:1}
+#swap{position:absolute;right:6px;top:50%;margin-top:-20px;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;color:var(--mut)}#swap:hover{background:var(--line);color:var(--ink)}
+.foot{flex:none;padding:12px 16px 14px;display:flex;gap:8px;border-top:1px solid var(--line)}.foot:empty{display:none}.foot .btn{min-height:48px;font-size:16px}.foot .pri{flex:1}
+.nav{flex:none;display:grid;grid-template-columns:22px 1fr 20px;gap:12px;align-items:center;padding:0 16px;min-height:56px;border-top:1px solid var(--line);font-weight:600;border-radius:0 0 var(--r) var(--r)}.nav:hover{background:var(--soft)}.nav svg:last-child{color:var(--mut)}
+.sub{display:flex;align-items:center;gap:4px;padding:10px 16px 10px 8px;flex:none}.sub h2{font-size:19px;font-weight:800}.sub+.field{margin:0 16px 4px;flex:none}.sq{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;flex:none}.sq:hover{background:var(--soft)}
+
+.body{overflow:auto;padding:12px 16px 16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain;min-height:0}
+.field{position:relative;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:8px;padding:0 10px;color:var(--mut)}
+.field input{flex:1;border:0;background:none;outline:none;height:44px;font-size:16px;color:var(--ink);caret-color:var(--acc)}
+.field input::placeholder{color:var(--mut);opacity:1}.field:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border-radius:8px;box-shadow:var(--shadow);z-index:5;max-height:264px;overflow:auto;border:1px solid var(--line)}
+.sug button{display:flex;width:100%;padding:8px 12px;gap:8px;align-items:center;min-height:42px;color:var(--ink)}.sug button:hover,.sug button.on{background:var(--soft)}
+.sug small{color:var(--mut);margin-inline-start:auto;text-align:end;font-size:13px}
+.group h2{font-size:16px}.group{font-size:14px;font-weight:700;margin:18px 0 4px}.group:first-child{margin-top:4px}.opts{display:flex;gap:6px 20px;flex-wrap:wrap;margin:0 0 6px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-height:32px;color:var(--mut)}
+.switch i{width:34px;height:20px;border-radius:10px;background:var(--mut);opacity:.55;position:relative;transition:.2s}.switch i::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--bg);left:3px;top:3px;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.switch[aria-pressed=true]{color:var(--ink)}.switch[aria-pressed=true] i{background:var(--acc);opacity:1}.switch[aria-pressed=true] i::after{transform:translateX(14px)}
+.row{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;width:calc(100% + 16px);margin:0 -8px;padding:6px 8px;border-radius:8px;min-height:48px}
+.row:hover{background:var(--soft)}.row.on{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.row b{display:block;font-weight:600;line-height:1.25}.row small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.tag{height:24px;min-width:34px;padding:0 5px;border-radius:5px;display:inline-grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:var(--c);justify-self:start;line-height:1}
+.tag.dk{color:#14130c}.tag.plan{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}
+.st-build{color:var(--warn)!important}.st-open{color:var(--ok)!important}
+
+
+#info[hidden]{display:none}
+#info .head{position:relative;flex:none;border-radius:var(--r) var(--r) 0 0;overflow:hidden}#info .x{position:absolute;left:8px;top:8px;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;color:var(--boardink)}#info .x:hover{background:rgba(0,0,0,.12)}
+#info .board{padding-inline:46px;outline:3px solid var(--boardink);outline-offset:-7px;padding-block:14px 13px}
+#info .lh{padding:14px 16px 12px 56px;background:var(--c);color:#fff}#info .lh.dk{color:#14130c}#info .lh h2{font-size:22px;line-height:1.15;font-weight:800}#info .lh .x{color:inherit}
+.led{background:#0b0c0b;border-radius:6px;padding:8px 12px 10px;color:#ff9f1a;font:900 17px/1.4 Doto,ui-monospace,monospace;margin:0 0 12px}
+.led button{display:grid;grid-template-columns:1fr auto auto;gap:12px;width:100%;padding:3px 0;color:inherit}.led button:hover span:first-child{text-decoration:underline;text-underline-offset:3px}
+.led span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.led .f{color:#ff5a3c}.led .s{color:#58e06a}.led p{padding:6px 0}
+.led .h{color:#d9d3c4;font:600 13px/1.4 Mukta,sans-serif;display:grid;grid-template-columns:1fr auto auto;gap:12px;opacity:.85}
+.led button>:last-child,.led .h>:last-child{width:66px;text-align:end}.led button>:nth-child(2),.led .h>:nth-child(2){width:52px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.tags .tag{height:28px;padding:0 9px;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}#info .acts .btn{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 14px;border-radius:8px;font-weight:600;background:var(--soft);white-space:nowrap}.btn:hover{background:var(--line)}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.pri:hover{opacity:.88}.btn.on{background:var(--acc);color:var(--on)}.btn:disabled{opacity:.45;cursor:default}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:12px 0}.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:end;font-weight:600}
+#info .fix{padding:12px 14px 0;flex:none}.meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:5px 0 12px}.meter i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .5s}
+.stops{list-style:none;margin:8px 0 0;padding:0}
+.stops li{position:relative;padding:4px 0 4px 26px;min-height:30px}.stops li::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:4px;background:var(--c)}.stops li:first-child::before{top:15px}.stops li:last-child::before{bottom:calc(100% - 15px)}
+.stops li::after{content:"";position:absolute;left:4px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2.5px solid var(--c)}
+.stops li.fut::before{background:repeating-linear-gradient(var(--c) 0 5px,transparent 5px 9px)}.stops li.past{opacity:.45}.stops li.next{font-weight:700}
+.stops button{width:100%;display:flex;gap:8px;justify-content:space-between;align-items:baseline}.stops button:hover{text-decoration:underline;text-underline-offset:3px}.stops small{color:var(--mut);font-weight:400;font-size:13px;white-space:nowrap}
+.note{color:var(--mut);font-size:14px;margin:8px 0;text-wrap:pretty}
+
+.res .t{font-size:32px;font-weight:800;line-height:1.05}.res>p{color:var(--mut);margin:2px 0 14px}
+.way{list-style:none;margin:0;padding:0}.way li{position:relative;padding:0 0 16px 30px}.way li::before{content:"";position:absolute;left:7px;top:10px;bottom:-10px;width:6px;background:var(--c)}.way li.w::before{background:repeating-linear-gradient(var(--c) 0 5px,transparent 5px 10px);width:4px;left:8px}.way li:last-child{padding-bottom:4px}.way li:last-child::before{display:none}.way li::after{content:"";position:absolute;left:2px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3.5px solid var(--ink)}
+.way em{display:block;font-style:normal;font-weight:600;font-size:14px;color:var(--acc)}.way b{display:block;font-weight:700;font-size:16px;line-height:1.5}.way span.l{display:flex;gap:8px;align-items:center;margin-top:3px}.way small{display:block;color:var(--mut);font-size:14px}
+
+.cmp{background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:12px}.cmp b{font-weight:700}
+.eg{margin:0 -8px}.eg button{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;width:100%;padding:6px 8px;border-radius:8px;min-height:46px;font-weight:600}.eg button:hover{background:var(--soft)}.eg small{color:var(--mut);font-size:14px;font-weight:400;min-width:72px;text-align:end;font-variant-numeric:tabular-nums}.eg .tag{min-width:30px;height:22px;font-size:12px;margin-inline-start:3px}.h3{font-size:15px;font-weight:700;margin:4px 0 4px}
+
+#bar{position:fixed;top:16px;right:16px;display:flex;align-items:center;padding:4px;z-index:2}#mode{border-inline-end:1px solid var(--line);padding-inline-end:6px;margin-inline-end:6px}
+
+.seg{display:flex;background:var(--soft);border-radius:8px;padding:3px}#bar .seg{background:none;border-radius:0;padding-block:0;gap:2px}#sky{padding-inline:0}#sky button{display:flex;align-items:center;gap:6px;padding:0 11px}#sky svg{width:18px;height:18px}.seg button{padding:0 14px;min-height:40px;border-radius:7px;font-weight:600;color:var(--mut);white-space:nowrap}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#time{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut);padding:0 12px 0 10px;white-space:nowrap;min-width:84px;text-align:end}
+#dock{position:fixed;right:16px;bottom:16px;display:flex;align-items:flex-end;gap:10px;z-index:1}#dock .panel{position:static;padding:4px}#tools{display:grid}#tools button{width:44px;height:44px;display:grid;place-items:center;border-radius:7px}#tools button:hover{background:var(--soft)}#tools hr{border:0;border-top:1px solid var(--line);margin:4px 6px}#t-north svg{width:26px;height:26px}
+#views .seg{background:none;padding:0;gap:2px}#views button{min-height:44px;display:flex;align-items:center;gap:7px;padding:0 13px}
+#ask h3{font-size:15px;margin:4px 0 6px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:188px;overflow:auto;margin-bottom:12px;scrollbar-width:thin}.pick button{background:var(--soft);border-radius:7px;padding:8px 10px;min-height:42px;font-weight:600;line-height:1.2}.pick button:hover{background:var(--ink);color:var(--bg)}
+
+.trav #side,.trav #dock,.trav #info,.trav #mode,.sel #side{display:none}
+#tour{left:50%;transform:translateX(-50%);bottom:20px;width:min(760px,calc(100vw - 32px));padding:10px 12px 12px 18px;z-index:4}#tour[hidden]{display:none}.fh{display:flex;align-items:center;gap:14px}.fh .msg{flex:1;font-size:19px}.fh .msg span,.ft{color:var(--mut)}.fr{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.pl{display:flex;align-items:center;gap:2px;margin-inline-start:-8px}.sq.big{width:48px;height:48px;background:var(--ink);color:var(--bg);border-radius:50%;margin:0 4px}.sq.big:hover{background:var(--ink);opacity:.88}
+.scrub{position:relative;height:36px;margin:0 6px 4px 0}.ticks{position:absolute;inset:0 9px;pointer-events:none}.ticks::before{content:"";position:absolute;left:0;right:0;top:16px;height:4px;border-radius:2px;background:var(--way,var(--c))}.ticks i{position:absolute;top:13px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--c)}.scrub input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:36px;margin:0;background:none;cursor:pointer;--p:0%}.scrub input::-webkit-slider-runnable-track{height:4px;background:none}.scrub input::-moz-range-track{height:4px;background:none}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--board);border:3px solid var(--ink)}.scrub input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--board);border:3px solid var(--ink)}
+#trip{left:50%;transform:translateX(-50%);bottom:20px;width:min(720px,calc(100vw - 32px));padding:14px;z-index:4}#trip[hidden]{display:none}
+.th{display:flex;gap:16px;align-items:center}.th .board{border-radius:6px;outline:2.5px solid var(--boardink);outline-offset:-5px;padding:11px 20px 11px;min-width:176px;max-width:300px}.th .board .mr{font-size:17px}.th .board .en{font-size:20px}
+.tm{flex:1}.msg{font-size:17px;line-height:1.35}.msg .tag{vertical-align:-5px}#eta{color:var(--mut);font-variant-numeric:tabular-nums}.tb{display:flex;align-self:flex-start;margin:-6px -6px 0 0}.tb button{width:44px;height:44px;display:grid;place-items:center;border-radius:8px}.tb button:hover{background:var(--soft)}
+.ta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ta:empty{display:none}.ta .btn{min-height:48px;padding:0 18px;font-size:16px}.ta .btn.pri{flex:1 1 220px}.ta .field{flex:1}.sug.up{top:auto;bottom:calc(100% + 4px)}
+#trip .led{margin:12px 0 0;font-size:19px}#trip .led button{padding:6px 0;min-height:40px;align-items:center}#trip .led button>:last-child{width:72px}#trip .led button>:nth-child(2){width:64px}
+.strip{position:relative;height:42px;margin:14px 8px 0}.strip::before{content:"";position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:var(--c)}.strip span{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--bg);border:2.5px solid var(--c)}.strip span.e{width:14px;height:14px;margin-left:-7px;top:2px}.strip i{position:absolute;top:-1px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--board);border:3px solid var(--ink);z-index:1}.strip b{position:absolute;top:20px;left:-7px;font-size:14px;font-weight:600}.strip b:last-child{left:auto;right:-7px}
+.vw{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:6px}.vw .switch{min-height:44px}
+#chg{left:16px;top:16px;width:400px;max-height:calc(100dvh - 32px);overflow:auto;z-index:2}#chg[hidden],#pins[hidden]{display:none}.chg #attr{display:none}#chg>.board{border-radius:var(--r) var(--r) 0 0;padding:14px 18px 13px;text-align:center}#chg>.board .mr{font-size:20px}#chg>.board .en{font-size:26px}
+.cb{padding:16px 18px 18px}.cb h2{font-size:24px;font-weight:800;line-height:1.2}.cn{color:var(--mut);margin:2px 0 14px}.hop{list-style:none;margin:0;padding:0}.hop li{display:flex;gap:14px;align-items:flex-start}.hop .tag{min-width:44px;height:32px;font-size:15px;margin-top:3px}.hop small,.hop div>b,.hop div>span{display:block}.hop small{font-size:14px;color:var(--mut)}.hop div>b{font-size:19px;font-weight:800;line-height:1.25}.hop .was div>b{font-weight:600}
+.hop .now{background:var(--soft);border-radius:10px;padding:12px 14px 13px;margin:0 -14px}.how{padding:10px 0;font-weight:600;align-items:center!important}.how svg{width:44px;height:24px;flex:none}#chg .led{margin:14px 0 0}#chg .led div{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:3px 0}#chg .led div>:last-child{width:72px;text-align:end}#chg .led div>:nth-child(2){width:52px}
+#chg .ta .btn{position:relative;overflow:hidden}#chg .ta .btn.pri{flex:1 1 200px}.fill{position:absolute;inset:0;background:currentColor;opacity:.22;transform:scaleX(0);transform-origin:left}
+#pins{position:fixed;inset:0;pointer-events:none;z-index:1}#pins svg{position:absolute;inset:0;width:100%;height:100%}#pins path{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:.1 11;stroke-linecap:round;filter:drop-shadow(0 0 2px #000)}.pin{position:absolute;left:0;top:0;background:var(--c);color:#fff;padding:5px 12px;border-radius:8px;font-weight:700;font-size:16px;white-space:nowrap;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}.pin.dk{color:#14130c}.pin::after{content:"";position:absolute;left:50%;top:100%;width:3px;height:13px;margin-left:-1.500px;background:#fff}
+#fade{position:fixed;inset:0;background:#0a0f13;opacity:0;pointer-events:none;transition:opacity .24s;z-index:3}#fade.on{opacity:1}
+#miss{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;padding:10px 14px}#miss[hidden]{display:none}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:7px;font-size:14px;font-weight:600;line-height:1.3;max-width:250px;z-index:9;left:0;top:0;visibility:hidden}#tip small{display:block;font-weight:400;opacity:.8;font-size:13px}
+#about{border:0;padding:0;border-radius:var(--r);background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 40px);box-shadow:var(--shadow)}#about::backdrop{background:rgba(8,20,28,.5)}#about .in{padding:20px 24px 24px}#about h2{font-size:24px;font-weight:800;margin-bottom:8px}#about h3{font-size:16px;margin:16px 0 4px}#about p,#about li{max-width:68ch}#about ul{margin:4px 0;padding-inline-start:20px}#about a{color:var(--acc);text-underline-offset:3px}
+#load{position:fixed;inset:0;overflow:hidden;background:#27333d;z-index:20;transition:opacity .7s,visibility .7s}#load.done{pointer-events:none;opacity:0;visibility:hidden}.scene{position:absolute;bottom:0;left:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translateX(-50%)}.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ltrain{position:absolute;inset:0;transform:translateX(-70%);will-change:transform;animation:pull 9s cubic-bezier(.1,.7,.3,1) forwards}@keyframes pull{to{transform:translateX(-46%)}}#lerr{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bg);color:var(--ink);padding:14px 18px;border-radius:var(--r);width:min(420px,calc(100vw - 32px));font-size:16px}#lerr[hidden]{display:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#attr{position:fixed;left:18px;bottom:8px;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}#attr a{color:inherit}.trav #attr{display:none}
+@media(max-width:1060px){#time{display:none}#sky button{padding:0 10px}#sky span{display:none}#views span{display:none}}
+@media(max-width:760px){
+#side,#info{left:0;right:0;top:auto;bottom:0;width:auto;max-height:64dvh;border-radius:16px 16px 0 0}#side>.board{background:none;padding:0;justify-content:center;color:var(--mut)}#side>.board div{display:none}#fold{width:100%;height:28px}#fold svg{display:none}#fold::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--mut);opacity:.5}
+.plan{padding-top:2px}#side.shut .pane:not([hidden]){display:flex}#side.shut .pane>:not(.plan):not(.sub),#side.shut .od{display:none}#side.shut .plan{padding-bottom:6px}.nav,#side.shut>.board{border-radius:0}.typing#side{top:8px;max-height:none}
+#info .head{border-radius:16px 16px 0 0}#info .board{padding-block:10px}#info .board .en{font-size:20px}#info .board .mr{font-size:17px}#info .board .hi{display:none}
+#bar{top:8px;left:8px;right:8px;justify-content:space-between}#mode{flex:1}#bar .seg button{min-height:42px;padding:0 6px;flex:1;justify-content:center;text-align:center}#sky{min-width:138px}.trav #bar{left:auto}
+#dock{right:8px;top:68px;bottom:auto;flex-direction:column}#tools #t-in,#tools #t-out,#tools #t-ccw,#tools #t-cw,#tools hr,#side:not(.shut)~#dock #tools{display:none}#views .seg{display:grid}#views button{width:44px;padding:0;justify-content:center}
+#attr{left:12px;bottom:calc(var(--sh,0px) + 6px);font-size:12px;max-width:70vw}
+#chg{left:0;right:0;top:auto;bottom:0;width:auto;max-height:66dvh;border-radius:16px 16px 0 0}#chg>.board{display:flex;gap:10px;justify-content:center;align-items:baseline;padding:9px;border-radius:16px 16px 0 0}#chg>.board .en{font-size:20px}#chg>.board .mr{font-size:17px}.cb{padding:12px 16px 14px}.cb h2{font-size:21px}.cn{margin-bottom:8px}.how{padding:6px 0}.hop .now{padding:9px 14px}#chg .led{font-size:16px;padding:6px 12px}.pin{font-size:14px;padding:3px 9px}
+#trip,#tour{bottom:8px;left:8px;right:8px;transform:none;width:auto;padding:10px}.th{gap:10px;flex-wrap:wrap}.th .board{min-width:0;flex:1;padding:8px 14px}.th .board .en{font-size:18px}.th .board .mr{font-size:15px}.tm{order:3;flex:1 0 100%}.tb{margin:0}.msg,.fh .msg{font-size:16px}.vw .switch{font-size:13px;text-align:end}.vw .seg button{padding:0 11px}.strip{margin-top:10px}.ta{margin-top:8px}.ta .btn{flex:1 1 auto;padding:0 12px}
+.ft{display:none}.fr{justify-content:center;gap:8px}.fr .seg{flex:1}.fr .seg button{flex:1;padding:0 4px;text-align:center;font-size:14px}.pl{flex:1 0 100%;justify-content:center;margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="3D map of Mumbai's railways. Arrow keys move, plus and minus zoom, Q and E rotate."></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div id="load"><!--SCENE--><p class="vh" role="status" id="lsay">Aamchi Local is loading</p><p id="lerr" role="alert" hidden></p></div>
+
+<section id="side" class="panel" aria-label="Plan a journey and browse lines">
+  <div class="board"><div><h1>Aamchi Local</h1><p class="mr">Mumbai train simulator</p></div><button id="fold" class="sq" aria-label="Show or hide this panel" aria-expanded="true"><svg class="i"><path d="M5 12l5-5 5 5"/></svg></button></div>
+  <div class="pane" id="p-trip">
+    <div class="plan"><div class="ph"><h2 id="pt">Where do you want to go?</h2><button class="lnk" id="reset" hidden>Clear</button></div>
+      <div class="od">
+        <div class="field"><i></i><input id="from" placeholder="Board at" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Board at station"><div class="sug" hidden></div></div>
+        <div class="field"><i></i><input id="to" placeholder="Get off at" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Get off at station"><div class="sug" hidden></div></div>
+        <button id="swap" aria-label="Swap stations" title="Swap stations"><svg class="i"><path d="M7 4v12M7 16l-3-3M7 16l3-3M13 16V4M13 4l-3 3M13 4l3 3"/></svg></button></div></div>
+    <div class="body" id="result"></div>
+    <div class="foot" id="go"></div>
+    <button class="nav" id="tab-lines"><svg class="i"><circle cx="5" cy="4.500" r="2"/><circle cx="15" cy="15.500" r="2"/><path d="M5 6.500V9a3 3 0 003 3h4a3 3 0 013 3"/></svg><span>Lines and stations</span><svg class="i"><path d="M8 5l5 5-5 5"/></svg></button>
+  </div>
+  <div class="pane" id="p-lines" hidden>
+    <div class="sub"><button class="sq" id="tab-trip" aria-label="Back to journey planner"><svg class="i"><path d="M12 5l-5 5 5 5"/></svg></button><h2>Lines and stations</h2></div>
+    <div class="field"><svg class="i"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg><input id="find" placeholder="Find a station" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Find a station"><div class="sug" hidden></div></div>
+    <div class="body" id="list"></div>
+  </div>
+</section>
+
+<section id="info" class="panel" aria-label="Details" hidden></section>
+<div id="tip" role="tooltip"></div>
+<div id="attr">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Sentinel-2 cloudless by <a href="https://s2maps.eu" target="_blank" rel="noopener">EOX</a></div>
+
+<div id="bar" class="panel">
+  <div class="seg" id="mode" role="group" aria-label="Which trains to show"><button data-m="local" aria-pressed="false">Local</button><button data-m="metro" aria-pressed="false">Metro</button><button data-m="both" aria-pressed="true">Both</button></div>
+  <div class="seg" id="sky" role="group" aria-label="Time of day"><button data-k="day" aria-pressed="true" aria-label="Day" title="Day"><svg class="i"><path d="M2 15.500h16M5.500 12.500a4.500 4.500 0 019 0M10 3v2.500M3.500 6.500L5 8M16.500 6.500L15 8"/></svg><span>Day</span></button><button data-k="noon" aria-pressed="false" aria-label="Noon" title="Noon"><svg class="i"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.400 1.400M14.300 14.300l1.400 1.400M4.300 15.700l1.400-1.400M14.300 5.700l1.400-1.400"/></svg><span>Noon</span></button><button data-k="night" aria-pressed="false" aria-label="Night" title="Night"><svg class="i"><path d="M16 12.200A6.800 6.800 0 017.800 4 6.800 6.800 0 1016 12.200z"/></svg><span>Night</span></button></div><div id="time"></div>
+</div>
+<div id="dock">
+  <div id="views" class="panel"><div class="seg" role="group" aria-label="Camera view"><button data-w="top" aria-pressed="false" aria-label="Top view" title="Straight down"><svg class="i"><rect x="4" y="4" width="12" height="12" rx="1.500"/><path d="M4 9h12M10 9v7"/></svg><span>Top</span></button><button data-w="tilt" aria-pressed="true" aria-label="Tilted view" title="Tilted, over the rooftops"><svg class="i"><path d="M6.500 6h7L18 15H2zM4.500 10.500h11M10 10.500V15"/></svg><span>Tilted</span></button><button data-w="street" aria-pressed="false" aria-label="Street view" title="Down beside the nearest station"><svg class="i"><path d="M3 17V8l4-2v11M7 17V3h6v14M13 9l4 2v6M2 17h16"/></svg><span>Street</span></button></div></div>
+  <div id="tools" class="panel">
+    <button id="t-north" aria-label="Turn north up" title="Turn north up"><svg viewBox="0 0 20 20"><path d="M10 2l3.500 8h-7z" fill="#d8392b"/><path d="M10 18l3.500-8h-7z" fill="currentColor" opacity=".45"/></svg></button>
+    <button id="t-ccw" aria-label="Rotate left" title="Rotate left"><svg class="i"><path d="M5 5v4h4M5.300 9A5.500 5.500 0 1110 15.500"/></svg></button>
+    <button id="t-cw" aria-label="Rotate right" title="Rotate right"><svg class="i"><path d="M15 5v4h-4M14.700 9A5.500 5.500 0 1010 15.500"/></svg></button><hr>
+    <button id="t-in" aria-label="Zoom in" title="Zoom in"><svg class="i"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button id="t-out" aria-label="Zoom out" title="Zoom out"><svg class="i"><path d="M4 10h12"/></svg></button><hr>
+    <button id="t-home" aria-label="See the whole network" title="See the whole network"><svg class="i"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/></svg></button>
+    <button id="t-about" aria-label="About this simulator" title="About this simulator"><svg class="i"><circle cx="10" cy="10" r="7"/><path d="M10 9.500V14M10 6.500v.1"/></svg></button>
+  </div>
+</div>
+<div id="fade"></div>
+<section id="trip" class="panel" aria-label="Your journey" aria-live="polite" hidden></section>
+<section id="tour" class="panel" aria-label="Fly along" hidden></section>
+<div id="pins" aria-hidden="true" hidden></div>
+<section id="chg" class="panel" aria-labelledby="chgt" hidden></section>
+<p id="miss" class="panel" role="status" hidden>The 3D city did not load. Reload the page to try again.</p>
+
+<dialog id="about" aria-labelledby="ah"><div class="in"><h2 id="ah">About Aamchi Local</h2>
+<p>Tracks, stations, streets and most building outlines are real, drawn from OpenStreetMap over satellite imagery. The trains are simulated: they follow a modelled timetable with realistic frequencies, stopping patterns and speeds. Do not use it to catch a train.</p>
+<h3>How to use it</h3><ul><li>Drag to move, scroll or pinch to zoom, right-drag or twist to rotate and tilt. Zoom in on a line to see its trains and platforms at true scale.</li><li>Choose where you board and where you get off, then press Travel yourself. Press Next station to reach each stop, and get off wherever you like.</li><li>Top, Tilted and Street change the camera. Open any line and press Fly along to follow it from end to end, high, low or from the driver's seat.</li><li>On board, drag to look around, and switch between the door, outside and driver views.</li></ul>
+<h3>What is modelled</h3><ul><li>Many buildings have no recorded height, so theirs is estimated from elevation data. Where the map has no outlines, buildings are filled in along real streets.</li><li>Building fronts, traffic, trees, people, platforms and train interiors are illustrative.</li><li>Crowding is an estimate from time of day and direction.</li><li>Underground lines are drawn as an open cutting so you can see the trains.</li></ul>
+<h3>Line status</h3><p>Checked on 28 December 2026. Target years are official or reported and often slip. Routes of approved lines without published tracks are indicative. A few proposed corridors with no public route are left out.</p>
+<h3>Sources</h3><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) through <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> and <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH, containing modified Copernicus Sentinel data 2016. Elevation from <a href="https://mapterhorn.com" target="_blank" rel="noopener">Mapterhorn</a> and <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles on AWS</a>. Lines and status from <a href="https://www.mumbaimetrotracker.com/" target="_blank" rel="noopener">Mumbai Metro Tracker</a>, <a href="https://en.wikipedia.org/wiki/Mumbai_Suburban_Railway" target="_blank" rel="noopener">Wikipedia</a> and the <a href="https://rajendrabaklekar.in/2026/08/16/mumbais-great-railway-rebuild-mutp-status-report-august-15-2026/" target="_blank" rel="noopener">MUTP status report</a>.</p>
+<p style="margin-top:18px"><button class="btn pri" id="aclose">Close</button></p></div></dialog>
+<script>/*APP*/</script>
+</body>
+</html>
