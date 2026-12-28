@@ -192,7 +192,16 @@ addEventListener('keydown', e => { if (tour && tour.on) return tour.key(e); if (
 // the loading screen: the train pulls in as each real step finishes
 const lt = $('#ltrain'); function stage(x, say, s = 5) { lt.style.transform = getComputedStyle(lt).transform; lt.style.animation = 'none'; lt.getBoundingClientRect(); lt.style.transition = `transform ${s}s cubic-bezier(.16,.8,.3,1)`; lt.style.transform = `translateX(${x}%)`; $('#led1').textContent = say; $('#lsay').textContent = say; }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, nap = ms => new Promise(r => setTimeout(r, ms));
+// Without a graphics card the 3D city would freeze the page, so show a light version and let the visitor decide
+function graphics() {
+  const g = document.createElement('canvas').getContext('webgl2'); let name = ''; if (g) { const x = g.getExtension('WEBGL_debug_renderer_info'); name = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); const lose = g.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
+  if (g && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)) return;
+  document.documentElement.classList.add('lite'); $('#lite').hidden = false; $('#lgo').hidden = !g; $('#lno').hidden = !!g;
+  return new Promise(ok => { $('#lgo').onclick = () => { $('#lite').hidden = true; document.documentElement.classList.remove('lite'); ok(); }; });
+}
+
 (async () => {
+  await graphics();
   const t0 = performance.now(); stage(-30, 'Placing 436 stations'); map = await createMap($('#gl'), $('#ov'), base, dem); S.setHeight(map.height);
   const tip = $('#tip');
   map.onHover = (x, y, type) => { if (x < 0 || type === 'touch') { tip.style.visibility = 'hidden'; hoverNode = null; return; } const t = map.nearestTrain(x, y, 11), n = map.nearestNode(x, y, 12); hoverNode = n && !t ? n : null; $('#gl').classList.toggle('hit', !!(t || n)); if (!t && !n) { tip.style.visibility = 'hidden'; return; } if (t) { const D = t.sv.dirs[t.dir]; tip.innerHTML = `${esc(D.stops[D.stops.length - 1].nd.name)} ${t.sv.type.toLowerCase()}<small>${t.stopped ? 'At' : 'Next'} ${esc(D.stops[t.next].nd.name)}</small>`; } else tip.innerHTML = `${esc(nm(n))}<small>${[...new Set(n.on.map(o => o.l.name.split(',')[0]))].join(', ')}</small>`; tip.style.visibility = 'visible'; tip.style.transform = `translate(${Math.min(innerWidth - 260, x + 14)}px,${Math.max(8, y - 54)}px)`; };

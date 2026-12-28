@@ -19,7 +19,9 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Mumbai Local 3D","alternateName":["Mumbai Local Train Simulator","Mumbai Local Train Game"],"url":"https://mumbai-local-3d.amplify.app/","description":"A free 3D simulator of Mumbai's local trains, metro and monorail that runs in the browser.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>/*FONTS*/</style>
+<style>/*FONTS*/html.lite,html.lite body{height:auto;overflow:auto;position:static;background:#fffefb}html.lite body>:not(#lite){display:none!important}
+#lite{font-size:17px;line-height:1.5;color:#141b21}#lite[hidden]{display:none}#lite header{background:#ffd21c;color:#14130c;padding:36px 0 34px}#lite .w{max-width:760px;margin:auto;padding:0 20px}#lite h1{font-size:clamp(30px,6vw,46px);line-height:1.1;font-weight:800;margin:0 0 10px;text-wrap:balance}#lite h2{font-size:24px;line-height:1.25;font-weight:700;margin:34px 0 6px}#lite p{margin:0 0 14px;max-width:62ch}#lite ul{margin:0 0 14px;padding-left:20px}#lite li{margin:4px 0}#lite img{display:block;width:100%;height:auto;border-radius:10px;margin:28px 0 0}#lite .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}#lite .go>*{font:700 17px/1.2 Mukta,sans-serif;padding:13px 20px;border-radius:9px;border:2px solid #141b21;background:#141b21;color:#fff;text-decoration:none;cursor:pointer}#lite .go>a{background:none;color:#141b21}#lite .go>[hidden]{display:none}#lite .w>p>a{color:#0c6470}#lite footer{padding:20px 0 40px;color:#56646e;font-size:15px}
+</style>
 <style>
 :root{--bg:#fffefb;--ink:#141b21;--mut:#56646e;--line:#dfe3e2;--soft:#f1f3f0;--board:#ffd21c;--boardink:#14130c;--acc:#0c6470;--on:#fff;--ok:#1a7f48;--warn:#a8540a;--shadow:0 10px 30px -12px rgba(20,24,28,.4);--r:10px}
 :root.night{--bg:#111b22;--ink:#eef3f5;--mut:#9db0ba;--line:#263640;--soft:#1b2831;--acc:#7fd3dc;--on:#0c161c;--ok:#69d394;--warn:#ffb168;--shadow:0 12px 34px -10px rgba(0,0,0,.7)}
@@ -150,6 +152,11 @@ h1,h2,h3,p{margin:0}
 <body>
 <canvas id="gl" tabindex="0" aria-label="3D map of Mumbai's railways. Arrow keys move, plus and minus zoom, Q and E rotate."></canvas>
 <canvas id="ov" aria-hidden="true"></canvas>
+<div id="lite" hidden><header><div class="w"><h1>Mumbai local train simulator in 3D</h1><p>Ride the Mumbai local, metro and monorail on a real 3D map of the city. Free, in your browser, with nothing to install.</p><p id="lno" hidden>This device or browser can't show 3D graphics. Turn on hardware acceleration, or open this page on another device.</p><div class="go"><button id="lgo" hidden>Start the 3D map anyway</button><a href="mumbai-local-train-map.html">See the train map</a></div></div></header>
+<div class="w"><p style="margin-top:26px">You are seeing the light version because no graphics card was found. The 3D city can be slow without one.</p>
+<h2>What you can do</h2><ul><li>Choose where you board and where you get off, wait on the platform, and travel station by station.</li><li>Change lines at Dadar, Kurla, Thane, Andheri and other interchanges.</li><li>Fly along any line, or ride in the driver's seat.</li><li>See the city in the morning, at noon and at night.</li></ul>
+<h2>Lines in the simulator</h2><p>Local trains on the Western, Central, Harbour, Trans-Harbour, Uran and Vasai Road to Panvel lines, along with the Mumbai metro, Navi Mumbai metro and monorail. Lines under construction, such as Panvel to Karjat, can be previewed.</p><p>Every open station is on the <a href="mumbai-local-train-map.html">Mumbai local train map and station list</a>, in English and Marathi.</p>
+<footer>Not an official railway site. The trains are simulated. Map data © OpenStreetMap contributors.</footer></div></div>
 <div id="load"><!--SCENE--><p class="vh" role="status" id="lsay">Mumbai Local 3D is loading</p><p id="lerr" role="alert" hidden></p></div>
 
 <section id="side" class="panel" aria-label="Plan a journey and browse lines">
