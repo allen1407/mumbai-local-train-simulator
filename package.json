@@ -13,8 +13,8 @@
     "esbuild": "^0.28.2",
     "three": "^0.188.0"
   },
-  "description": "Aamchi Local: a 3D Mumbai local train, metro and monorail simulator for the browser",
+  "description": "Mumbai Local 3D: a free 3D Mumbai local train simulator, with the metro and monorail, for the browser",
   "license": "MIT",
-  "homepage": "https://aamchi-local.amplify.app",
+  "homepage": "https://mumbai-local-3d.amplify.app",
   "repository": "github:allen1407/mumbai-local-train-simulator"
 }

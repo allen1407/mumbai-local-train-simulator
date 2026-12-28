@@ -22,6 +22,10 @@ export async function createMap(canvas, overlay, base, demUrl) {
     const u = clamp((x - W) / (E - W) * (NX - 1), 0, NX - 1.001), v = clamp((T - y) / (T - B) * (NY - 1), 0, NY - 1.001), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * NX + i, b = H[k + NX], d = H[k + 1];
     if (f + g < 1) return H[k] + f * (d - H[k]) + g * (b - H[k]); const c = H[k + NX + 1]; return c + (1 - f) * (b - c) + (1 - g) * (d - c);
   };
+  const HMAX = H.reduce((a, b) => Math.max(a, b), 0), STEPS = 24, hgt = new THREE.DataTexture(Uint16Array.from(H, v => THREE.DataUtils.toHalfFloat(v)), NX, NY, THREE.RedFormat, THREE.HalfFloatType); hgt.minFilter = hgt.magFilter = THREE.LinearFilter; hgt.needsUpdate = true;
+  // map symbols are drawn over the city but must go behind hills: walk from the point to the camera and see if the ground gets in the way
+  const HU = { uHgt: { value: hgt }, uHBox: { value: new THREE.Vector4(W, B, E, T) } }, SEEN = `uniform sampler2D uHgt; uniform vec4 uHBox; float seen(vec3 p){ vec3 d=cameraPosition-p; float e=d.z>1e-4?min(1.,(${HMAX.toFixed(3)}-p.z)/d.z):1., m=-1.; if(e<=0.) return 1.; for(int i=1;i<=${STEPS};i++){ float t=float(i)/${STEPS}.; vec3 q=p+d*(e*t*t); vec2 u=vec2(q.x-uHBox.x,uHBox.w-q.y)/(uHBox.zw-uHBox.xy); if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) break; m=max(m,texture2D(uHgt,(u*vec2(${NX - 1}.,${NY - 1}.)+.5)/vec2(${NX}.,${NY}.)).r-q.z); } return 1.-smoothstep(.025,.06,m); }`;
+  const behind = (x, y, z) => { const c = cam.position, dx = c.x - x, dy = c.y - y, dz = c.z - z, e = dz > 1e-4 ? Math.min(1, (HMAX - z) / dz) : 1; if (e <= 0) return false; for (let i = 1; i <= STEPS; i++) { const t = e * (i / STEPS) ** 2, X = x + dx * t, Y = y + dy * t; if (X < W || X > E || Y < B || Y > T) break; if (height(X, Y) - z - dz * t > .045) return true; } return false; };
   const dec = a => { const r = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; r.push([x / 1000, y / 1000]); } return r; };
   const paint = (w, polys) => {
     const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * (T - B) / (E - W)); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff';
@@ -38,7 +42,7 @@ export async function createMap(canvas, overlay, base, demUrl) {
       float m=mix(texture2D(uMask,a).r,texture2D(uShore,b).r,step(.001,inC)); float aa=max(fwidth(m)*.7,.04); float land=smoothstep(.5-aa,.5+aa,m); vec3 s=mix(texture2D(uWide,a).rgb,texture2D(uCore,b).rgb,inC);
       float gr=smoothstep(.0,.10,s.g-max(s.r,s.b*.98)); s=mix(s,vec3(s.r*1.05,s.g*1.10,s.b*.70),clamp((s.g-s.r)*7.,0.,1.)*land); s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,1.12);
       float nr=1.-smoothstep(.0008,.006,fp); mat2 rt=mat2(.8,.6,-.6,.8); vec2 P1=rt*P,P2=rt*P1; float d1=vn(P1*95.),d2=vn(P2*410.)*.6+vn(P1*770.)*.4,d3=vn(P2*2300.)*.5+vn(P1*4100.)*.5; s*=1.+((d1-.5)*.22+(d2-.5)*.18*(1.-smoothstep(.0004,.0025,fp))+(d3-.5)*.20*(1.-smoothstep(.0001,.0005,fp)))*nr;
-      float pav=nr*inC*clamp(1.-(s.g-s.r)*14.-.25,0.,1.)*smoothstep(.90,.50,s.r); s=mix(s,vec3(.44,.425,.395)*(.82+.36*d2),pav*.62); { float close=1.-smoothstep(.0006,.0045,fp); vec2 pq=rt*P*21.+vec2(vn(P*9.),vn(P*9.+7.))*.9, pc=floor(pq), pf=fract(pq); float ph=h21(pc+3.); vec3 pc3=ph<.34?vec3(.46,.45,.43):ph<.58?vec3(.53,.49,.42):ph<.80?vec3(.33,.40,.22):vec3(.50,.43,.35); float pe=min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y)); pc3*=.80+.40*d2; pc3=mix(pc3*.72,pc3,smoothstep(.0,.05,pe)); s=mix(s,pc3,close*inC*land*clamp(1.-(s.g-s.r)*16.,0.,1.)*.66); }
+      float hill=max(1.-smoothstep(.93,.985,normalize(vN).z),smoothstep(.07,.18,vWp.z)); s=mix(s,mix(s*vec3(.92,1.,.86),vec3(.17,.24,.11),smoothstep(.48,.68,vn(P1*60.)*.55+vn(P2*210.)*.45)*.6),hill*inC*land*(1.-smoothstep(.004,.02,fp))); float pav=(1.-hill)*nr*inC*clamp(1.-(s.g-s.r)*14.-.25,0.,1.)*smoothstep(.90,.50,s.r); s=mix(s,vec3(.44,.425,.395)*(.82+.36*d2),pav*.62); { float close=1.-smoothstep(.0006,.0045,fp); vec2 pq=rt*P*21.+vec2(vn(P*9.),vn(P*9.+7.))*.9, pc=floor(pq), pf=fract(pq); float ph=h21(pc+3.); vec3 pc3=ph<.34?vec3(.46,.45,.43):ph<.58?vec3(.53,.49,.42):ph<.80?vec3(.33,.40,.22):vec3(.50,.43,.35); float pe=min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y)); pc3*=.80+.40*d2; pc3=mix(pc3*.72,pc3,smoothstep(.0,.05,pe)); s=mix(s,pc3,(1.-hill)*close*inC*land*clamp(1.-(s.g-s.r)*16.,0.,1.)*.66); }
       { float cl=(1.-smoothstep(.002,.012,fp))*(uHas-inC)*land; vec2 fq=mat2(.94,.34,-.34,.94)*P*8.5+vec2(vn(P*5.),vn(P*5.+9.))*.8; fq.x*=.6; vec2 fc=floor(fq), ff=fract(fq); float fh=h21(fc+11.), fe=min(min(ff.x,1.-ff.x)*1.6,min(ff.y,1.-ff.y)); float flat2=smoothstep(.93,.985,normalize(vN).z); vec3 fld=s*(.80+.42*fh)*mix(vec3(1.),fh>.55?vec3(1.10,1.04,.80):vec3(.86,1.08,.84),.8); fld=mix(vec3(.15,.21,.10),fld,smoothstep(.015,.07,fe+.05*(vn(P*160.)-.5))); fld*=.90+.20*sin(fq.y*70.)*(1.-smoothstep(.0002,.0012,fp))*step(.4,fh)+.12*(d3-.5); vec3 scr=mix(s,vec3(.17,.24,.11),smoothstep(.50,.68,vn(P1*60.)*.55+vn(P2*210.)*.45)*.75); s=mix(s,mix(scr,fld,flat2),cl*.85); }
       vec3 L=lit(s*1.06,normalize(vN*vec3(1.35,1.35,1.)),1.);
       float urb=(1.-clamp((s.g-s.r)*9.+.25,0.,1.)); vec2 gq=P*26.; float gl=step(.62,h21(floor(gq)))*smoothstep(.42,.0,length(fract(gq)-.5)); L+=vec3(1.,.62,.28)*uNight*land*urb*inC*(.035+.30*gl*smoothstep(.004,.02,fp));
@@ -51,13 +55,13 @@ export async function createMap(canvas, overlay, base, demUrl) {
   const rail = makeRail(height); world.add(rail.group); let city = null;
 
   // ---- railway ribbons
-  const vs = `attribute vec2 nrm; attribute float side,dist; uniform float uHalf,uKm,uLane,uGrow; varying float vS,vD,vK; ${KPP}
-    void main(){ float k=kpp(position); vK=k; float hw=max(uHalf*k,uKm); vec3 p=position; p.xy+=nrm*(side*(hw+uGrow*k)+uLane*max(k*3.6,.036)); vS=side; vD=dist; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
-  const fs = `precision highp float; uniform vec3 uCol,uIn; uniform float uMode,uAlpha,uDash,uNight,uSub,uShow; varying float vS,vD,vK;
+  const vs = `attribute vec2 nrm; attribute float side,dist; uniform float uHalf,uKm,uLane,uGrow; varying float vS,vD,vK,vSeen; ${KPP} ${SEEN}
+    void main(){ float k=kpp(position); vK=k; float hw=max(uHalf*k,uKm); vec3 p=position; p.xy+=nrm*(side*(hw+uGrow*k)+uLane*max(k*3.6,.036)); vS=side; vD=dist; vSeen=seen(position); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+  const fs = `precision highp float; uniform vec3 uCol,uIn; uniform float uMode,uAlpha,uDash,uNight,uSub,uShow; varying float vS,vD,vK,vSeen;
     void main(){ float a=uAlpha; vec3 c=uCol; float f=fract(vD/uDash);
       if(uMode>2.5){ if(f>.34) discard; } else if(uMode>1.5){ if(f>.62) discard; c=mix(c,uIn,step(abs(vS),.30)*.85); }
       else if(uMode>.5){ c=mix(c,uIn,step(abs(vS),.26)*.9); if(uMode>1.2&&f>.5&&abs(vS)<.26) c=uCol; }
-      gl_FragColor=vec4(c,a*uShow); }`;
+      gl_FragColor=vec4(c,a*uShow*vSeen); }`;
   const ribbons = [];
   const ribbon = (l, d0, d1) => {
     const n = Math.max(2, Math.ceil((d1 - d0) / .05) + 1), pos = [], nr = [], sd = [], ds = [], ix = [];
@@ -69,7 +73,7 @@ export async function createMap(canvas, overlay, base, demUrl) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('nrm', new THREE.Float32BufferAttribute(nr, 2)); g.setAttribute('side', new THREE.Float32BufferAttribute(sd, 1)); g.setAttribute('dist', new THREE.Float32BufferAttribute(ds, 1)); g.setIndex(ix); return g;
   };
-  const mat = (col, half, km, lane, grow) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { uK: U.uK, uCol: { value: new THREE.Color(col) }, uIn: { value: new THREE.Color('#fff') }, uHalf: { value: half }, uKm: { value: km }, uLane: { value: lane }, uGrow: { value: grow }, uMode: { value: 0 }, uAlpha: { value: 1 }, uDash: { value: 1 }, uNight: U.uNight, uShow: U.uShow, uSub: { value: 1 } } });
+  const mat = (col, half, km, lane, grow) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...HU, uK: U.uK, uCol: { value: new THREE.Color(col) }, uIn: { value: new THREE.Color('#fff') }, uHalf: { value: half }, uKm: { value: km }, uLane: { value: lane }, uGrow: { value: grow }, uMode: { value: 0 }, uAlpha: { value: 1 }, uDash: { value: 1 }, uNight: U.uNight, uShow: U.uShow, uSub: { value: 1 } } });
   for (const l of lines.values()) for (const s of l.sec) {
     const g = ribbon(l, l.stops[s[0]].d, l.stops[s[1]].d), sub = l.kind === 'sub', half = sub ? 2.5 : 1.9, km = sub ? .0165 : .0095;
     const m = mat(l.color, half, km, l.lane, 0), c = mat('#fff', half, km, l.lane, 1.3), a = new THREE.Mesh(g, m), b = new THREE.Mesh(g, c);
@@ -82,7 +86,7 @@ export async function createMap(canvas, overlay, base, demUrl) {
   const N = nodeList.length, stPos = new Float32Array(N * 3), stCol = new Float32Array(N * 4), stSize = new Float32Array(N), stRing = new Float32Array(N * 3);
   nodeList.forEach((n, i) => { n.z = height(n.x, n.y) + .012; stPos.set([n.x, n.y, n.z], i * 3); n.ix = i; });
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(stPos, 3)); sg.setAttribute('col', new THREE.BufferAttribute(stCol, 4)); sg.setAttribute('ring', new THREE.BufferAttribute(stRing, 3)); sg.setAttribute('size', new THREE.BufferAttribute(stSize, 1));
-  const ptMat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uDpr: { value: 1 }, uShow: U.uShow }, vertexShader: `attribute vec4 col; attribute vec3 ring; attribute float size; uniform float uDpr; varying vec4 vC; varying vec3 vR; varying float vZ; void main(){ vC=col; vR=ring; vZ=size*uDpr; gl_PointSize=vZ; gl_Position=size<.5?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(position,1.); }`,
+  const ptMat = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { ...HU, uDpr: { value: 1 }, uShow: U.uShow }, vertexShader: `${SEEN} attribute vec4 col; attribute vec3 ring; attribute float size; uniform float uDpr; varying vec4 vC; varying vec3 vR; varying float vZ; void main(){ vC=col; vC.a*=seen(position); vR=ring; vZ=size*uDpr; gl_PointSize=vZ; gl_Position=size<.5?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(position,1.); }`,
     fragmentShader: `precision highp float; uniform float uShow; varying vec4 vC; varying vec3 vR; varying float vZ; void main(){ float r=length(gl_PointCoord-.5)*2., e=2.4/vZ; float a=1.-smoothstep(1.-e,1.,r); float w=min(.42,4.4/vZ); vec3 c=mix(vC.rgb,vR,smoothstep(1.-w-e,1.-w,r)); gl_FragColor=vec4(c,a*vC.a*uShow); }` });
   const stations = new THREE.Points(sg, ptMat); stations.frustumCulled = false; stations.renderOrder = 8; scene.add(stations);
 
@@ -103,7 +107,7 @@ export async function createMap(canvas, overlay, base, demUrl) {
   const trains = new THREE.Mesh(ig, tm); trains.frustumCulled = false; trainScene.add(trains);
   // headlight / night glow, one per train
   const gg = new THREE.BufferGeometry(), gP = new Float32Array(2500 * 3), gC = new Float32Array(2500 * 3); gg.setAttribute('position', new THREE.BufferAttribute(gP, 3)); gg.setAttribute('color', new THREE.BufferAttribute(gC, 3));
-  const gm = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight, uDpr: ptMat.uniforms.uDpr, uSz: { value: 26 } }, vertexShader: `attribute vec3 color; varying vec3 vC; uniform float uDpr,uSz; void main(){ vC=color; gl_PointSize=uSz*uDpr; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`, fragmentShader: `precision highp float; varying vec3 vC; uniform float uNight; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-r),2.4)*.62*uNight; gl_FragColor=vec4(vC*a,a); }` });
+  const gm = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...HU, uNight: U.uNight, uDpr: ptMat.uniforms.uDpr, uSz: { value: 26 } }, vertexShader: `${SEEN} attribute vec3 color; varying vec3 vC; uniform float uDpr,uSz; void main(){ vC=color*seen(position); gl_PointSize=uSz*uDpr; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`, fragmentShader: `precision highp float; varying vec3 vC; uniform float uNight; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-r),2.4)*.62*uNight; gl_FragColor=vec4(vC*a,a); }` });
   const glow = new THREE.Points(gg, gm); glow.frustumCulled = false; glow.renderOrder = 7; scene.add(glow);
 
   // ---- camera
@@ -188,7 +192,7 @@ export async function createMap(canvas, overlay, base, demUrl) {
     const nt = U.uNight.value > .5; g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, w, h); const taken = [], [l0, t0, r0, b0] = inset;
     const hit = (x, y, W2, H2) => taken.some(b => x < b[0] + b[2] && x + W2 > b[0] && y < b[1] + b[3] && y + H2 > b[1]);
     g2.textBaseline = 'middle'; g2.lineJoin = 'round'; g2.textAlign = 'left';
-    screen = nodeList.map((n, i) => { if (!live[i] || stCol[i * 4 + 3] < .2) return null; const p = project(n.x, n.y, n.z); return p && p.x > -40 && p.x < w + 40 && p.y > -20 && p.y < h + 20 ? { n, x: p.x, y: p.y, z: cam.position.distanceTo(v3.set(n.x, n.y, n.z)) } : null; }).filter(Boolean);
+    screen = nodeList.map((n, i) => { if (!live[i] || stCol[i * 4 + 3] < .2) return null; const p = project(n.x, n.y, n.z); return p && p.x > -40 && p.x < w + 40 && p.y > -20 && p.y < h + 20 && ((sel && sel.node === n) || !behind(n.x, n.y, n.z)) ? { n, x: p.x, y: p.y, z: cam.position.distanceTo(v3.set(n.x, n.y, n.z)) } : null; }).filter(Boolean);
     if (sel && sel.tp) taken.push([sel.tp.x - 16, sel.tp.y - 16, 32, 32]);
     const z = view.dist, minRank = q => q > 110 ? 48 : q > 75 ? 44 : q > 45 ? 14 : q > 28 ? 9 : q > 15 ? 6 : 0, tilt = view.pitch > 44 && z < 40, thresh = s => minRank(tilt ? s.z * 1.9 : z);
     const draw = (t, x, y, f, c, force, halo = 3.5) => { g2.font = f; const m = 0; g2.strokeStyle = nt ? 'rgba(8,15,21,.88)' : 'rgba(255,254,250,.92)'; g2.lineWidth = halo; g2.strokeText(t, x, y); g2.fillStyle = c; g2.fillText(t, x, y); return m; };
@@ -231,11 +235,11 @@ export async function createMap(canvas, overlay, base, demUrl) {
       if (!inF && !isSel) continue; if ((trip || reach) && !isSel && !focus) continue;
       const p = pointAt(sv.path, t.d), z = height(p.x, p.y) + .012, s = project(p.x, p.y, z), depth = Math.max(.05, cam.position.distanceTo(v3.set(p.x, p.y, z))), kp = depth * U.uK.value; if (rig) break;
       if (!s) continue; const on = s.x > -60 && s.x < w + 60 && s.y > -60 && s.y < h + 60; if (!on) continue;
-      trainScreen.push({ t, x: s.x, y: s.y }); if (isSel) sel.tp = s; if (!ov) continue;
-      const real = sv.cars * .0215, L = Math.max(real, 5 * kp, Math.min((kind === 'sub' ? 15 : 10) * kp, kind === 'sub' ? .95 : .7)), px = L / kp, cars = px > 70 ? sv.cars : px > 26 ? 4 : 2, cl = L / cars, f = t.dir ? -1 : 1, lane = sv.lane, tk = (t.dir ? 1 : -1) * (sv.type === 'Fast' ? 1.9 : .75) * (kind === 'sub' ? 1 : .8);
+      const hid = behind(p.x, p.y, z); if (isSel || !hid) trainScreen.push({ t, x: s.x, y: s.y }); if (isSel) sel.tp = s; if (!ov) continue;
+      const real = sv.cars * .0215, L = Math.max(real, 5 * kp, Math.min((kind === 'sub' ? 15 : 10) * kp, kind === 'sub' ? .95 : .7)), px = L / kp; if (hid && px <= 70) continue; const cars = px > 70 ? sv.cars : px > 26 ? 4 : 2, cl = L / cars, f = t.dir ? -1 : 1, lane = sv.lane, tk = (t.dir ? 1 : -1) * (sv.type === 'Fast' ? 1.9 : .75) * (kind === 'sub' ? 1 : .8);
       col.set(sv.color);
       for (let q = 0; q < cars && c < MAX; q++) {
-        const d = clamp(t.d - f * (q + .5) * cl + f * L * .5, 0, sv.len), pp = pointAt(sv.path, d), zz = height(pp.x, pp.y) + .011;
+        const d = clamp(t.d - f * (q + .5) * cl + f * L * .5, 0, sv.len), pp = pointAt(sv.path, d), zz = height(pp.x, pp.y) + .011; if (px > 70 && behind(pp.x, pp.y, zz)) continue;
         // lane offsets are measured on the drawn line, whose direction may be opposite to this route's
         iP.setXYZ(c, pp.x, pp.y, zz); iD.setXYZW(c, pp.tx, pp.ty, cl * (px > 70 ? .93 : .97), tk); iC.setXYZW(c, col.r, col.g, col.b, isSel ? 1.6 : 1); iO.setX(c, lane * (sv.flip ? -1 : 1)); c++;
       }

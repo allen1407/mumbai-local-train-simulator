@@ -1,5 +1,5 @@
 // Bundles the app into dist/index.html, with the satellite ground and the city as two side scripts (scripts, so it also opens straight from disk)
-import { build } from 'esbuild'; import fs from 'fs'; import { createHash } from 'crypto'; import { scene } from './scene.mjs';
+import { build } from 'esbuild'; import fs from 'fs'; import { createHash } from 'crypto'; import { scene } from './scene.mjs'; import { mapPage } from './pages.mjs';
 const F = (p, d) => fs.readFileSync(new URL(p, import.meta.url), d), font = (fam, w, f, r) => `@font-face{font-family:${fam};font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${F(`../node_modules/@fontsource/${f}.woff2`).toString('base64')}) format("woff2");unicode-range:${r}}`;
 const LAT = 'U+0000-00FF,U+2000-206F,U+20B9,U+2122', DEV = 'U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF';
 const fonts = [400, 600, 700, 800].map(w => font('Mukta', w, `mukta/files/mukta-latin-${w}-normal`, LAT)).concat([600, 700, 800].map(w => font('Mukta', w, `mukta/files/mukta-devanagari-${w === 800 ? 700 : w}-normal`, DEV)), font('Doto', 900, 'doto/files/doto-latin-900-normal', LAT)).join('\n');
@@ -15,4 +15,5 @@ const bin = F('../data/city.bin').toString('base64'), half = Math.ceil(bin.lengt
 data('city', `window.__CITY=${JSON.stringify({ meta: JSON.parse(F('../data/city.json', 'utf8')), bin: bin.slice(0, half) })};`); data('city2', `window.__CITY2=${JSON.stringify(bin.slice(half))};`);
 
 out('index.html', page);
-fs.copyFileSync(new URL('../src/icon.svg', import.meta.url), new URL('../dist/icon.svg', import.meta.url)); fs.writeFileSync(new URL('../dist/robots.txt', import.meta.url), 'User-agent: *\nAllow: /\nSitemap: https://aamchi-local.amplify.app/sitemap.xml\n'); fs.writeFileSync(new URL('../dist/sitemap.xml', import.meta.url), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://aamchi-local.amplify.app/</loc></url></urlset>\n');
+fs.copyFileSync(new URL('../src/icon.svg', import.meta.url), new URL('../dist/icon.svg', import.meta.url)); fs.writeFileSync(new URL('../dist/robots.txt', import.meta.url), 'User-agent: *\nAllow: /\nSitemap: https://mumbai-local-3d.amplify.app/sitemap.xml\n'); fs.writeFileSync(new URL('../dist/sitemap.xml', import.meta.url), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://mumbai-local-3d.amplify.app/</loc></url><url><loc>https://mumbai-local-3d.amplify.app/mumbai-local-train-map.html</loc></url></urlset>\n');
+out('mumbai-local-train-map.html', mapPage(JSON.parse(F('../data/network.json', 'utf8')), 'https://mumbai-local-3d.amplify.app', fonts));

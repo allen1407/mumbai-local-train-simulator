@@ -1,14 +1,14 @@
 <div align="center">
 
-[![Aamchi Local, a 3D Mumbai local train simulator](docs/cover.jpg)](https://aamchi-local.amplify.app)
+[![Mumbai Local 3D, a free Mumbai local train simulator](docs/cover.jpg)](https://mumbai-local-3d.amplify.app)
 
-# 🚆 Aamchi Local
+# 🚆 Mumbai Local 3D: Mumbai Local Train Simulator
 
 **The whole Mumbai local, in 3D, in your browser. Pick a station. Squeeze in. Hold on.**
 
-A free Mumbai local train simulator with every Western, Central, Harbour, Trans-Harbour and Uran line train, plus the metro and monorail, running through a real 3D Mumbai.
+A free **Mumbai local train simulator game** you play online, with no download. It has every Western, Central, Harbour, Trans-Harbour and Uran line train, plus the metro and monorail, running on a real **3D map of Mumbai**.
 
-## [▶️ Play it now, free](https://aamchi-local.amplify.app)
+## [▶️ Play it now, free](https://mumbai-local-3d.amplify.app)
 
 <sub>Nothing to install. Works on laptops and phones.</sub>
 
@@ -20,7 +20,7 @@ A free Mumbai local train simulator with every Western, Central, Harbour, Trans-
 
 ![A ride through the simulator: flying over the city, boarding a crowded local, the driver's view, changing at Kurla, and Mumbai at night](docs/ride.webp)
 
-### [Get on board](https://aamchi-local.amplify.app) · [Take a challenge](#-train-spotter-challenges) · [See how it works](#-how-it-works)
+### [Get on board](https://mumbai-local-3d.amplify.app) · [Local train map and station list](https://mumbai-local-3d.amplify.app/mumbai-local-train-map.html) · [Take a challenge](#-train-spotter-challenges) · [See how it works](#-how-it-works)
 
 </div>
 
@@ -73,7 +73,7 @@ Finished them all? Give the repo a ⭐ and [tell us your favourite station](http
 
 ## 🎫 Get on board
 
-**Easiest way:** open **[aamchi-local.amplify.app](https://aamchi-local.amplify.app)**. The first visit downloads about 16 MB of city, so give it a moment on mobile data.
+**Easiest way:** open **[mumbai-local-3d.amplify.app](https://mumbai-local-3d.amplify.app)**. The first visit downloads about 16 MB of city, so give it a moment on mobile data.
 
 **To run your own copy,** you need [Node.js](https://nodejs.org) and [Git](https://git-scm.com). Run:
 
